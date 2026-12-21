@@ -29,7 +29,8 @@ function autoplay(p) {
   return setInterval(() => {
     const v = p.v;
     if (!v || v.me < 0) return;
-    const key = JSON.stringify([v.phase, v.turn, v.hi, v.trick.length, v.bids]);
+    // Cards left in hand tell two tricks apart when the same player leads both.
+    const key = JSON.stringify([v.phase, v.turn, v.hi, v.trick.length, v.bids, v.hand.length]);
     if (key === last) return;
     if (v.phase === 'bid' && v.turn === v.me) {
       last = key;
