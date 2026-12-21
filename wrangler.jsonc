@@ -7,9 +7,9 @@
   "assets": { "directory": "./public", "binding": "ASSETS" },
   // One GameTable Durable Object per table code, with SQLite-backed storage (works on the Workers Free plan).
   "durable_objects": {
-    "bindings": [{ "name": "TABLES", "class_name": "GameTable" }]
+    "bindings": [{ "name": "TABLES", "class_name": "GameTable" }],
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameTable"] }],
   // Wrangler creates the DNS record and certificate for this hostname on deploy.
-  "routes": [{ "pattern": "upanddown.jds4.dev", "custom_domain": true }]
+  "routes": [{ "pattern": "upanddown.jds4.dev", "custom_domain": true }],
 }

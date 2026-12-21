@@ -1,351 +1,189 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Up and Down</title>
-<meta name="description" content="Play the Up and Down card game with your family online, or against the computer.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap">
-<style>
-:root{color-scheme:dark;--felt:#0e5638;--felt2:#0a4129;--felt3:#13704a;--ink:#f3f7f2;--dim:#b9d3c3;--card:#fffdf8;--cink:#16181d;--red:#c8102e;--gold:#f4c542;--rail:#3b2516}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:radial-gradient(120% 90% at 50% 20%,var(--felt3),var(--felt) 45%,var(--felt2));background-attachment:fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0}
-button,select,input{font:inherit;font-size:16px}
-button{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--gold);color:#1b1404;font-weight:700;cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border:1px solid #ffffff55}
-button:disabled{opacity:.4;cursor:default}
-button:focus-visible,select:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-select,input{min-height:44px;border-radius:10px;border:1px solid #ffffff44;background:#00000033;color:var(--ink);padding:0 12px}
-[hidden]{display:none!important}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Up and Down</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta
+      name="description"
+      content="Play the Up and Down card game with your family online, or against the computer."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="wrap top">
+      <h1>
+        <span class="logo" aria-label="Up and Down"
+          ><span class="lu" aria-hidden="true">Up</span><span class="la" aria-hidden="true">&amp;</span
+          ><span class="ld" aria-hidden="true">Down</span></span
+        >
+      </h1>
+      <nav>
+        <button class="ghost" id="rulesBtn" type="button">Rules</button
+        ><button class="ghost" id="leaveBtn" type="button" hidden>Leave table</button
+        ><button
+          class="ghost menuBtn"
+          id="menuBtn"
+          type="button"
+          aria-label="Scores and menu"
+          aria-haspopup="dialog"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 6h18M3 12h18M3 18h18"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            /></svg
+          ><span class="mlabel">Scores</span>
+        </button>
+      </nav>
+    </header>
 
-<style>
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;flex-wrap:wrap}
-.top h1{font-size:clamp(28px,5vw,40px)}
-.top h1 span{color:var(--gold)}
-.top nav{display:flex;gap:8px}
-</style>
-<header class="wrap top">
-  <h1>Up <span>&amp;</span> Down</h1>
-  <nav><button class="ghost" id="rulesBtn" type="button">Rules</button><button class="ghost" id="leaveBtn" type="button" hidden>Leave table</button></nav>
-</header>
+    <main id="home" class="wrap">
+      <section class="hero">
+        <div>
+          <h2 style="font-size: clamp(32px, 5vw, 48px)">Bid it. Take it. Exactly.</h2>
+          <p>
+            Hands climb one card at a time to the top hand, then step back down to one. Bid how many tricks
+            you'll win: make it exactly for a 10-point bonus. On the last hand you play blind, seeing
+            everyone's card but your own.
+          </p>
+          <div class="row" style="margin-top: 18px">
+            <label for="myName"
+              >Your name<input id="myName" maxlength="20" autocomplete="nickname" placeholder="Your name"
+            /></label>
+          </div>
+        </div>
+        <div class="fan" id="fan" aria-hidden="true"></div>
+      </section>
+      <section class="panels">
+        <div class="panel">
+          <h2>Play the computer</h2>
+          <p>A quick game against computer players.</p>
+          <div class="row">
+            <label for="soloN">Players (with you)<select id="soloN"></select></label>
+            <label for="soloMax">Play up to<select id="soloMax"></select></label>
+          </div>
+          <button id="soloGo" type="button">Deal me in</button>
+        </div>
+        <div class="panel">
+          <h2>Online table</h2>
+          <p>Each person plays from their own browser. Computer players can fill empty seats.</p>
+          <div class="row"><button id="createBtn" type="button">Start a new table</button></div>
+          <div class="row">
+            <label for="joinCode"
+              >Table code<input
+                id="joinCode"
+                maxlength="4"
+                autocomplete="off"
+                placeholder="ABCD"
+                style="width: 7em; text-transform: uppercase"
+            /></label>
+            <button id="joinBtn" class="ghost" type="button">Join</button>
+          </div>
+          <div class="note" id="recent"></div>
+        </div>
+      </section>
+    </main>
 
-<style>
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:10px 28px}
-.hero p{color:var(--dim);max-width:60ch;margin:12px 0 0}
-.fan{position:relative;height:clamp(170px,26vw,260px)}
-.fan .card{position:absolute;left:50%;bottom:0;transform-origin:50% 120%;--cw:clamp(78px,11vw,112px);box-shadow:0 10px 24px #0007}
-.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;padding-bottom:40px}
-.panel{background:#0000002e;border:1px solid #ffffff1f;border-radius:16px;padding:20px}
-.panel h2{font-size:26px;margin-bottom:6px}
-.panel p{color:var(--dim);margin:0 0 14px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
-.row label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
-.tables{display:grid;gap:8px;margin-top:12px}
-.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#00000026;border-radius:10px;padding:8px 8px 8px 14px}
-.trow b{font-family:Fraunces,serif;letter-spacing:.06em}
-.note{font-size:14px;color:var(--dim)}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.fan{order:-1}}
-</style>
-<main id="home" class="wrap">
-  <section class="hero">
-    <div>
-      <h2 style="font-size:clamp(32px,5vw,48px)">Bid it. Take it. Exactly.</h2>
-      <p>Hands climb one card at a time to the top hand, then step back down to one. Bid how many tricks you'll win: make it exactly for a 10-point bonus. On the last hand you play blind, seeing everyone's card but your own.</p>
-      <div class="row" style="margin-top:18px">
-        <label for="myName">Your name<input id="myName" maxlength="20" autocomplete="nickname" placeholder="Your name"></label>
+    <main id="lobby" class="wrap lobby" hidden>
+      <p class="note" style="margin: 0">Table code: share it with the other players</p>
+      <div class="code" id="lobCode"></div>
+      <div class="seats" id="lobSeats"></div>
+      <div id="lobHost" class="row" hidden>
+        <button id="addBot" class="ghost" type="button">Add computer player</button>
+        <label for="lobMax">Play up to<select id="lobMax"></select></label>
+        <button id="startBtn" type="button">Start game</button>
       </div>
-    </div>
-    <div class="fan" id="fan" aria-hidden="true"></div>
-  </section>
-  <section class="panels">
-    <div class="panel">
-      <h2>Play the computer</h2>
-      <p>A quick game against computer players.</p>
-      <div class="row">
-        <label for="soloN">Players (with you)<select id="soloN"></select></label>
-        <label for="soloMax">Play up to<select id="soloMax"></select></label>
+      <div id="lobGuest" class="row"></div>
+      <p class="note" id="lobNote"></p>
+    </main>
+
+    <main id="game" class="wrap" hidden>
+      <div class="handinfo" id="handinfo"></div>
+      <div class="tablewrap">
+        <div class="tbl" id="tbl">
+          <div class="oval"></div>
+          <div class="center" id="center"></div>
+          <div id="spots"></div>
+          <div id="pods"></div>
+          <div class="dchip" id="dchip" title="Dealer" hidden><span>D</span></div>
+        </div>
       </div>
-      <button id="soloGo" type="button">Deal me in</button>
-    </div>
-    <div class="panel">
-      <h2>Online table</h2>
-      <p>Each person plays from their own browser. Computer players can fill empty seats.</p>
-      <div class="row"><button id="createBtn" type="button">Start a new table</button></div>
-      <div class="row">
-        <label for="joinCode">Table code<input id="joinCode" maxlength="4" autocomplete="off" placeholder="ABCD" style="width:7em;text-transform:uppercase"></label>
-        <button id="joinBtn" class="ghost" type="button">Join</button>
+      <div class="mine">
+        <div class="infobar" id="infobar"></div>
+        <div id="watch"></div>
+        <div id="bidbar"></div>
+        <div class="hand" id="hand"></div>
       </div>
-      <div class="note" id="recent"></div>
-    </div>
-  </section>
-</main>
+    </main>
+    <main id="popout" class="wrap" hidden>
+      <header class="top">
+        <h1 class="logo" aria-label="Up and Down">
+          <span class="lu" aria-hidden="true">Up</span><span class="la" aria-hidden="true">&amp;</span
+          ><span class="ld" aria-hidden="true">Down</span>
+        </h1>
+        <span class="note">Scoresheet · table <b id="popCode"></b></span>
+      </header>
+      <div id="popBody"><p class="note">Waiting for the game window…</p></div>
+    </main>
 
-<style>
-.lobby{padding-bottom:40px}
-.lobby .code{font-family:Fraunces,serif;font-size:clamp(44px,9vw,72px);color:var(--gold);letter-spacing:.08em;line-height:1}
-.seats{display:grid;gap:8px;margin:18px 0;max-width:560px}
-.seat{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#00000029;border-radius:12px;padding:8px 8px 8px 16px;min-height:56px}
-.seat small{color:var(--dim)}
-</style>
-<main id="lobby" class="wrap lobby" hidden>
-  <p class="note" style="margin:0">Table code: share it with the other players</p>
-  <div class="code" id="lobCode"></div>
-  <div class="seats" id="lobSeats"></div>
-  <div id="lobHost" class="row" hidden>
-    <button id="addBot" class="ghost" type="button">Add computer player</button>
-    <label for="lobMax">Play up to<select id="lobMax"></select></label>
-    <button id="startBtn" type="button">Start game</button>
-  </div>
-  <div id="lobGuest" class="row"></div>
-  <p class="note" id="lobNote"></p>
-</main>
+    <dialog id="rules">
+      <h2>How to play</h2>
+      <ol>
+        <li>Agree how high to go. Hands go 1, 2, 3… up to the top hand, then back down to 1.</li>
+        <li>After the deal, the next card is turned up. Its suit is trump.</li>
+        <li>
+          Starting left of the dealer, everyone bids how many tricks they'll win. The dealer bids last and
+          can't make the bids add up to the number of tricks.
+        </li>
+        <li>
+          Left of the dealer leads. Follow suit if you can; otherwise play anything, trump included. Trump can
+          be led any time.
+        </li>
+        <li>
+          Highest trump wins the trick; with no trump, the highest card of the suit led wins. The winner leads
+          next.
+        </li>
+        <li>Score 1 point per trick, plus 10 if you won exactly what you bid.</li>
+        <li>On the final 1-card hand you can't see your own card, only everyone else's.</li>
+      </ol>
+      <form method="dialog"><button>Got it</button></form>
+    </dialog>
+    <dialog id="menu" aria-label="Menu">
+      <div class="mhead">
+        <h2>
+          <span class="logo" aria-label="Up and Down"
+            ><span class="lu" aria-hidden="true">Up</span><span class="la" aria-hidden="true">&amp;</span
+            ><span class="ld" aria-hidden="true">Down</span></span
+          >
+        </h2>
+        <div class="row" style="gap: 8px">
+          <button
+            class="ghost popOnly"
+            id="popBtn"
+            type="button"
+            title="Open the scoresheet in its own window, to move to another screen"
+          >
+            Pop out ↗</button
+          ><button class="ghost" id="menuClose" type="button" aria-label="Close menu">✕</button>
+        </div>
+      </div>
+      <div id="menuBody"></div>
+      <div class="row" style="margin-top: 20px">
+        <button class="ghost" id="mRules" type="button">Rules</button
+        ><button class="ghost" id="mLeave" type="button">Leave table</button>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" hidden></div>
 
-<style>
-.felt{position:relative;border-radius:28px;background:radial-gradient(100% 80% at 50% 40%,#16804f,#0c4b30);border:10px solid var(--rail);box-shadow:inset 0 0 60px #0008,0 20px 40px #0006;padding:14px;display:grid;gap:12px}
-.opps{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.pod{background:#00000038;border-radius:14px;padding:8px 12px;min-width:120px;display:grid;gap:2px;border:2px solid transparent;position:relative}
-.pod.turn{border-color:var(--gold);box-shadow:0 0 0 4px #f4c54233}
-.pod .nm{font-weight:700;display:flex;gap:6px;align-items:center}
-.pod .st{font-size:14px;color:var(--dim)}
-.pod .sc{font-family:Fraunces,serif;font-size:22px}
-.chip{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--card);color:var(--cink);font-size:12px;font-weight:700}
-.pod .mini{margin-top:4px}
-.pod button{min-height:34px;font-size:13px;padding:0 10px;margin-top:4px}
-.mid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;min-height:200px}
-.trumpbox{display:grid;justify-items:center;gap:4px;font-size:14px;color:var(--dim)}
-.status{font-family:Fraunces,serif;font-size:clamp(20px,3vw,28px);text-align:center;margin-bottom:10px}
-.trick{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:120px}
-.tc{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--dim)}
-.tc.win .card{box-shadow:0 0 0 4px var(--gold)}
-.hinfo{text-align:right;font-size:14px;color:var(--dim)}
-.hinfo b{display:block;font-family:Fraunces,serif;font-size:28px;color:var(--ink)}
-.mine{display:grid;gap:10px;justify-items:center;border-top:1px dashed #ffffff30;padding-top:12px}
-.bidbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.bidbar button{min-width:48px;padding:0 10px}
-.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.results{background:#00000040;border-radius:14px;padding:12px 16px;width:min(100%,520px)}
-.results table{width:100%;border-collapse:collapse}
-.results td,.results th{padding:4px 6px;text-align:left}
-.results .made{color:var(--gold);font-weight:700}
-.below{padding-block:24px 48px}
-.below h2{font-size:26px;margin-bottom:10px}
-.scroll{overflow-x:auto}
-#score{border-collapse:collapse;min-width:100%;font-size:15px}
-#score th,#score td{padding:6px 10px;border-bottom:1px solid #ffffff1c;text-align:center;white-space:nowrap}
-#score th:first-child,#score td:first-child{text-align:left}
-#score .made{color:var(--gold);font-weight:700}
-#score tfoot td{font-family:Fraunces,serif;font-size:20px;border:0}
-.card{--cw:clamp(48px,9vw,74px);width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.1);background:var(--card);color:var(--cink);position:relative;display:block;padding:0;border:1px solid #0003;box-shadow:0 3px 8px #0005;font-family:Fraunces,serif;flex:none;transition:transform .15s}
-.card.red{color:var(--red)}
-.card .r{position:absolute;left:8%;top:4%;font-size:calc(var(--cw)*.3);line-height:1;text-align:center}
-.card .r i{display:block;font-style:normal;font-size:.8em}
-.card .s{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.55)}
-.card.back{background:repeating-linear-gradient(45deg,#8a1424 0 6px,#a8192d 6px 12px);border:4px solid var(--card)}
-.card.sm{--cw:44px}
-button.card{min-height:0;cursor:default}
-button.card.ok{cursor:pointer}
-button.card.ok:hover{transform:translateY(-8px)}
-.hand.myturn button.card:not(.ok){opacity:.45}
-@media(max-width:640px){.mid{grid-template-columns:1fr;justify-items:center}.hinfo{text-align:center}.pod{min-width:0;flex:1 1 140px}}
-</style>
-<main id="game" class="wrap" hidden>
-  <div class="felt">
-    <div class="opps" id="opps"></div>
-    <div class="mid">
-      <div class="trumpbox"><div id="trump"></div><span>Trump</span></div>
-      <div><div class="status" id="status"></div><div class="trick" id="trick"></div></div>
-      <div class="hinfo" id="hinfo"></div>
-    </div>
-    <div class="mine"><div id="mepod"></div><div class="bidbar" id="bidbar"></div><div class="hand" id="hand"></div></div>
-  </div>
-  <section class="below">
-    <h2>Scoreboard</h2>
-    <p class="note" style="margin-top:0">Each cell shows bid / won and the points scored. Gold means the bid was made.</p>
-    <div class="scroll"><table id="score"></table></div>
-  </section>
-</main>
-
-<style>
-dialog{max-width:min(640px,92vw);border:0;border-radius:18px;background:#0b3f28;color:var(--ink);padding:24px;box-shadow:0 20px 60px #000a}
-dialog::backdrop{background:#000a}
-dialog h2{font-size:30px;margin-bottom:10px}
-dialog li{margin-bottom:6px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:10px;z-index:9}
-</style>
-<dialog id="rules">
-  <h2>How to play</h2>
-  <ol>
-    <li>Agree how high to go. Hands go 1, 2, 3… up to the top hand, then back down to 1.</li>
-    <li>After the deal, the next card is turned up. Its suit is trump.</li>
-    <li>Starting left of the dealer, everyone bids how many tricks they'll win. The dealer bids last and can't make the bids add up to the number of tricks.</li>
-    <li>Left of the dealer leads. Follow suit if you can; otherwise play anything, trump included. Trump can be led any time.</li>
-    <li>Highest trump wins the trick; with no trump, the highest card of the suit led wins. The winner leads next.</li>
-    <li>Score 1 point per trick, plus 10 if you won exactly what you bid.</li>
-    <li>On the final 1-card hand you can't see your own card, only everyone else's.</li>
-  </ol>
-  <form method="dialog"><button>Got it</button></form>
-</dialog>
-<div class="toast" id="toast" hidden></div>
-
-<script>
-{
-const $=s=>document.querySelector(s);
-const SY={S:'♠',H:'♥',D:'♦',C:'♣'};
-const rl=c=>c[0]==='T'?'10':c[0],su=c=>c[1];
-const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const maxFor=n=>Math.floor(51/Math.max(n,2));
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-
-// A random id per browser identifies you at a table, so a reload or a dropped connection puts you back in your seat.
-let pid=store.get('ud.pid');if(!pid||!/^[a-z0-9]{8,40}$/.test(pid)){pid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('');store.set('ud.pid',pid)}
-$('#myName').value=store.get('ud.name')||'';
-const myName=()=>($('#myName').value.trim()||'Player').slice(0,20);
-$('#myName').addEventListener('change',()=>store.set('ud.name',$('#myName').value.trim()));
-
-let V=null,ws=null,code=null,want=false,retry=0,pend=false,createParams=null;
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500)}
-function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.random()*A.length|0];return c}
-function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname)}catch(e){}}
-
-function connect(c,params){
-  if(ws){want=false;try{ws.close()}catch(e){}}
-  code=c;want=true;V=null;pend=false;createParams=params||null;setHash(c);render();
-  const q=params?'?'+new URLSearchParams(params):'';
-  const s=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws/${c}${q}`);ws=s;
-  s.onopen=()=>{retry=0;s.send(JSON.stringify({t:'hello',pid,name:myName()}));if(params&&params.create==='table')s.send(JSON.stringify({t:'sit',name:myName()}))};
-  s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-    if(m.t==='state'){V=m.v;pend=false;remember(code);render()}
-    else if(m.t==='error'){
-      if(m.code==='taken'&&createParams){connect(newCode(),createParams);return}
-      if(m.code==='notfound'){want=false;toast('No table with code '+code+'.');leave();return}
-      pend=false;render();if(m.msg)toast(m.msg)}};
-  s.onclose=()=>{if(ws!==s||!want)return;
-    // reconnect as a returning player, never re-create the table
-    const t=Math.min(8000,800*2**retry++);$('#status').textContent='Reconnecting…';
-    setTimeout(()=>{if(ws===s&&want)connect(code,null)},t)};
-}
-function send(o){if(ws&&ws.readyState===1){pend=true;render();ws.send(JSON.stringify(o))}}
-function leave(){want=false;if(ws)try{ws.close()}catch(e){};ws=null;V=null;code=null;setHash('');render();showRecent()}
-function remember(c){const r=(store.get('ud.recent')||'').split(',').filter(x=>x&&x!==c);r.unshift(c);store.set('ud.recent',r.slice(0,5).join(','))}
-function showRecent(){const r=(store.get('ud.recent')||'').split(',').filter(Boolean);
-  $('#recent').innerHTML=r.length?'Recent tables: '+r.map(c=>`<button class="ghost" type="button" data-join="${esc(c)}" style="min-height:36px;margin:4px 4px 0 0">${esc(c)}</button>`).join(''):''}
-
-/* ---------- rendering ---------- */
-const cardHTML=(c,cls='')=>`<span class="card ${'HD'.includes(c[1])?'red':''} ${cls}" aria-label="${rl(c)} of ${c[1]}"><span class="r">${rl(c)}<i>${SY[c[1]]}</i></span><span class="s">${SY[c[1]]}</span></span>`;
-function show(id){for(const s of ['home','lobby','game'])$('#'+s).hidden=s!==id;$('#leaveBtn').hidden=id==='home'}
-const nm=i=>V.seats[i].mine?'You':esc(V.seats[i].name);
-function render(){
-  if(!code){show('home');return}
-  if(!V){show('game');for(const id of ['opps','trick','hand','bidbar','mepod','trump','hinfo','score'])$('#'+id).innerHTML='';$('#status').textContent='Joining table '+code+'…';return}
-  if(V.status==='lobby'){show('lobby');renderLobby();return}
-  show('game');renderGame()}
-
-function renderLobby(){const n=V.seats.length,seated=V.me>=0;$('#lobCode').textContent=V.code;
-  $('#lobSeats').innerHTML=V.seats.map((s,i)=>`<div class="seat"><div><b>${nm(i)}</b> <small>${s.bot?'computer':(s.online?'here':'away')}</small></div>${seated&&!s.mine?`<button class="ghost" data-rm="${i}" type="button" ${pend?'disabled':''}>Remove</button>`:''}</div>`).join('')||'<div class="note">No one is seated yet.</div>';
-  $('#lobHost').hidden=!seated;
-  const m=maxFor(n);$('#lobMax').innerHTML=Array.from({length:m},(_,i)=>`<option value="${i+1}" ${i+1===Math.min(V.max,m)?'selected':''}>${i+1} card${i?'s':''}</option>`).join('');
-  $('#addBot').disabled=n>=7||pend;$('#startBtn').disabled=n<2||pend;
-  $('#lobGuest').innerHTML=seated?`<button class="ghost" id="leaveSeat" type="button" ${pend?'disabled':''}>Give up my seat</button>`:`<button id="sitBtn" type="button" ${pend||n>=7?'disabled':''}>Take a seat</button>`;
-  $('#lobNote').textContent=seated?'Anyone seated can add computer players or start the game. Share the code, or this page\'s address, with the other players.':'Take a seat to play.'}
-
-function pod(i){const turn=(V.phase==='bid'||V.phase==='play')&&V.turn===i,s=V.seats[i];
-  let extra='';
-  if(V.shown&&V.shown[i]&&i!==V.me)extra=`<div class="mini">${cardHTML(V.shown[i],'sm')}</div>`;
-  else if(i!==V.me)extra=`<div class="st">${V.counts[i]} card${V.counts[i]===1?'':'s'}${!s.bot&&!s.online?' · away':''}</div>`;
-  let ctl='';
-  if(V.me>=0&&V.status==='playing'&&!s.bot&&!s.mine)ctl=`<button class="ghost" data-take="${i}" type="button">Computer plays</button>`;
-  if(V.reclaim===i)ctl=`<button data-reclaim="1" type="button">Take my seat back</button>`;
-  return `<div class="pod ${turn?'turn':''}"><div class="nm">${nm(i)}${V.dealer===i?' <span class="chip" title="Dealer">D</span>':''}</div><div class="st">Bid ${V.bids[i]==null?'–':V.bids[i]} · Won ${V.won[i]}</div><div class="sc">${V.scores[i]}</div>${extra}${ctl}</div>`}
-
-function renderGame(){const n=V.seats.length,me=V.me,base=me>=0?me:0,k=V.sizes[V.hi];
-  const order=[];for(let j=me>=0?1:0;j<n;j++)order.push((base+j)%n);
-  $('#opps').innerHTML=order.map(pod).join('');
-  $('#mepod').innerHTML=me>=0?pod(me):(V.reclaim>=0?'':'<div class="note">You are watching this table.</div>');
-  $('#trump').innerHTML=V.trump?cardHTML(V.trump):'';
-  $('#hinfo').innerHTML=`<b>${k} card${k>1?'s':''}</b>Hand ${V.hi+1} of ${V.sizes.length}${V.blind?'<br>Blind hand':''}<br>Dealer: ${nm(V.dealer)}<br>Table ${esc(V.code)}`;
-  let st='';
-  if(V.phase==='bid')st=V.turn===me?'Your bid':nm(V.turn)+' is bidding…';
-  else if(V.phase==='play')st=V.turn===me?(V.blind?'Your turn: play your hidden card':'Your turn: play a card'):nm(V.turn)+' to play';
-  else if(V.phase==='trick')st=(V.win===me?'You win':nm(V.win)+' wins')+' the trick';
-  else if(V.phase==='hand')st='Hand over';
-  else if(V.phase==='over'){const top=Math.max(...V.scores),w=V.scores.map((s,i)=>s===top?i:-1).filter(i=>i>=0);st=(w.length>1?'Tie: '+w.map(nm).join(' & ')+' win!':(w[0]===me?'You win!':nm(w[0])+' wins!'))}
-  $('#status').innerHTML=st;
-  let mid='';
-  if(V.phase==='play'||V.phase==='trick')mid=V.trick.map(p=>`<div class="tc ${V.phase==='trick'&&p.s===V.win?'win':''}">${cardHTML(p.c)}<span>${nm(p.s)}</span></div>`).join('');
-  else if(V.phase==='bid')mid=`<div class="note" style="align-self:center">${V.seats.map((_,i)=>V.bids[i]==null?'':`${nm(i)} bid ${V.bids[i]}`).filter(Boolean).join(' · ')||'Bidding starts left of the dealer.'}</div>`;
-  else{const h=V.history[V.history.length-1];
-    const rows=V.phase==='over'?V.seats.map((_,i)=>i).sort((a,b)=>V.scores[b]-V.scores[a]).map(i=>`<tr><td>${nm(i)}</td><td>${V.scores[i]}</td></tr>`).join(''):
-      V.seats.map((_,i)=>`<tr><td>${nm(i)}</td><td>${h.b[i]}</td><td>${h.w[i]}</td><td class="${h.w[i]===h.b[i]?'made':''}">+${h.p[i]}</td></tr>`).join('');
-    const head=V.phase==='over'?'<tr><th>Player</th><th>Total</th></tr>':'<tr><th>Player</th><th>Bid</th><th>Won</th><th>Points</th></tr>';
-    const btn=me<0?'':V.phase==='over'?`<button id="againBtn" type="button" ${pend?'disabled':''}>Play again</button>`:`<button id="nextBtn" type="button" ${pend?'disabled':''}>Next hand</button> <span class="note">or it deals in a few seconds</span>`;
-    mid=`<div class="results"><table>${head}${rows}</table><div style="margin-top:10px">${btn}</div></div>`}
-  $('#trick').innerHTML=mid;
-  const bb=$('#bidbar');
-  if(V.phase==='bid'&&V.turn===me){const f=V.forbidden;bb.innerHTML=Array.from({length:k+1},(_,v)=>`<button type="button" data-bid="${v}" ${v===f||pend?'disabled':''}>${v}</button>`).join('')+(f!=null?`<div class="note" style="flex-basis:100%;text-align:center">As dealer you can't bid ${f}.</div>`:'')}
-  else bb.innerHTML='';
-  const H=$('#hand'),T=V.trump?su(V.trump):'S';
-  if(me<0){H.innerHTML='';H.className='hand'}
-  else{const my=V.legal.length>0&&!pend;
-    const ord=['S','H','C','D'].sort((a,b)=>(b===T)-(a===T)),RK='23456789TJQKA';
-    const cs=V.hand.slice().sort((a,b)=>a==='XX'?0:ord.indexOf(su(a))-ord.indexOf(su(b))||RK.indexOf(b[0])-RK.indexOf(a[0]));
-    H.className='hand'+(my?' myturn':'');
-    H.innerHTML=cs.map(c=>{const ok=my&&V.legal.includes(c);
-      if(c==='XX')return `<button type="button" class="card back ${ok?'ok':''}" data-card="XX" aria-label="Your hidden card"></button>`;
-      return `<button type="button" class="card ${'HD'.includes(c[1])?'red':''} ${ok?'ok':''}" data-card="${c}" ${ok?'':'tabindex="-1"'} aria-label="${rl(c)} of ${c[1]}"><span class="r">${rl(c)}<i>${SY[c[1]]}</i></span><span class="s">${SY[c[1]]}</span></button>`}).join('')}
-  renderScore()}
-function renderScore(){
-  let h=`<thead><tr><th>Hand</th>${V.seats.map((_,i)=>`<th>${nm(i)}</th>`).join('')}</tr></thead><tbody>`;
-  V.sizes.forEach((k,r)=>{const H=V.history[r],cur=r===V.hi&&!H;
-    h+=`<tr><td>${k} card${k>1?'s':''}${H?' '+SY[su(H.t)]:''}${r===V.sizes.length-1?' (blind)':''}</td>`+V.seats.map((_,i)=>{
-      if(H)return `<td class="${H.w[i]===H.b[i]?'made':''}">${H.b[i]} / ${H.w[i]} &nbsp;+${H.p[i]}</td>`;
-      if(cur)return `<td>${V.bids[i]==null?'·':V.bids[i]+' / '+V.won[i]}</td>`;return '<td></td>'}).join('')+'</tr>'});
-  h+=`</tbody><tfoot><tr><td>Total</td>${V.scores.map(s=>`<td>${s}</td>`).join('')}</tr></tfoot>`;$('#score').innerHTML=h}
-
-/* ---------- home ---------- */
-function fillSolo(){const n=+$('#soloN').value||4,m=maxFor(n),cur=+$('#soloMax').value||5;
-  $('#soloMax').innerHTML=Array.from({length:m},(_,i)=>`<option value="${i+1}" ${i+1===Math.min(cur,m)?'selected':''}>${i+1} card${i?'s':''}</option>`).join('')}
-$('#soloN').innerHTML=[2,3,4,5,6,7].map(v=>`<option value="${v}" ${v===4?'selected':''}>${v}</option>`).join('');fillSolo();
-$('#fan').innerHTML=['AS','KH','QD','JC','TH'].map((c,i)=>cardHTML(c).replace('class="card','style="transform:translateX(-50%) rotate('+((i-2)*12)+'deg)" class="card')).join('');
-
-/* ---------- events ---------- */
-const needName=()=>{if($('#myName').value.trim())return false;toast('Enter your name first.');$('#myName').focus();return true};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
-  if(['soloGo','createBtn','joinBtn'].includes(b.id)||d.join){if(needName())return;store.set('ud.name',$('#myName').value.trim())}
-  if(b.id==='rulesBtn')$('#rules').showModal();
-  else if(b.id==='leaveBtn')leave();
-  else if(b.id==='soloGo')connect(newCode(),{create:'solo',n:$('#soloN').value,max:$('#soloMax').value});
-  else if(b.id==='createBtn')connect(newCode(),{create:'table'});
-  else if(b.id==='joinBtn'){const c=$('#joinCode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length===4)connect(c);else toast('Table codes are 4 letters.')}
-  else if(d.join)connect(d.join);
-  else if(d.bid!=null)send({t:'bid',v:+d.bid});
-  else if(d.card&&b.classList.contains('ok'))send({t:'play',c:d.card});
-  else if(b.id==='nextBtn')send({t:'next'});
-  else if(b.id==='againBtn')send({t:'again'});
-  else if(b.id==='sitBtn')send({t:'sit',name:myName()});
-  else if(b.id==='leaveSeat')send({t:'leave'});
-  else if(b.id==='addBot')send({t:'addBot'});
-  else if(b.id==='startBtn')send({t:'start'});
-  else if(d.rm!=null)send({t:'remove',i:+d.rm});
-  else if(d.take!=null)send({t:'takeover',i:+d.take});
-  else if(d.reclaim)send({t:'reclaim'});
-});
-$('#soloN').addEventListener('change',fillSolo);
-$('#lobMax').addEventListener('change',()=>send({t:'setMax',v:+$('#lobMax').value}));
-$('#joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#joinBtn').click()});
-
-// Opening https://<site>/#ABCD joins table ABCD.
-const m=/^#([A-Z]{4})$/.exec(location.hash);
-// Without a saved name, fill in the code and ask for a name first.
-if(m&&store.get('ud.name'))connect(m[1]);else{if(m)$('#joinCode').value=m[1];render();showRecent();if(m)setTimeout(()=>{toast('Enter your name, then press Join.');$('#myName').focus()},300)}
-}
-</script>
-</body>
+    <script type="module" src="/js/main.js"></script>
+  </body>
 </html>

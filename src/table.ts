@@ -1,6 +1,17 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
-  type Game, type Seat, act, botBid, botPlay, forbidden, legal, lobby, maxFor, startGame, step, BOT_NAMES,
+  type Game,
+  type Seat,
+  act,
+  botBid,
+  botPlay,
+  forbidden,
+  legal,
+  lobby,
+  maxFor,
+  startGame,
+  step,
+  BOT_NAMES,
 } from './engine';
 
 export interface Env {
@@ -8,16 +19,27 @@ export interface Env {
   ASSETS: Fetcher;
 }
 
-interface Stored { g: Game; code: string; solo: boolean; updated: number }
-interface Attachment { pid: string | null }
+interface Stored {
+  g: Game;
+  code: string;
+  solo: boolean;
+  updated: number;
+}
+interface Attachment {
+  pid: string | null;
+}
 
-const PAUSE_TRICK = 1500;      // ms to show a finished trick
-const PAUSE_HAND = 9000;       // ms to show hand results before the next deal
-const PAUSE_BOT = 800;         // ms before a computer player moves
+const PAUSE_TRICK = 1500; // ms to show a finished trick
+const PAUSE_HAND = 9000; // ms to show hand results before the next deal
+const PAUSE_BOT = 800; // ms before a computer player moves
 const IDLE_DELETE = 7 * 24 * 3600 * 1000; // forget a table a week after its last move
 
 const PID = /^[a-z0-9]{8,40}$/;
-const cleanName = (s: unknown) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 20) || 'Player';
+const cleanName = (s: unknown) =>
+  String(s ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 20) || 'Player';
 
 /**
  * One table. Every move for the table goes through this single object, so there is no
@@ -29,11 +51,14 @@ export class GameTable extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    ctx.blockConcurrencyWhile(async () => { this.s = (await ctx.storage.get<Stored>('s')) ?? null; });
+    ctx.blockConcurrencyWhile(async () => {
+      this.s = (await ctx.storage.get<Stored>('s')) ?? null;
+    });
   }
 
   async fetch(req: Request): Promise<Response> {
-    if (req.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
+    if (req.headers.get('Upgrade') !== 'websocket')
+      return new Response('Expected a WebSocket', { status: 426 });
     const url = new URL(req.url);
     const code = url.pathname.split('/').pop() ?? '';
     const create = url.searchParams.get('create'); // "table" | "solo" | null
@@ -42,9 +67,13 @@ export class GameTable extends DurableObject<Env> {
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ pid: null } satisfies Attachment);
 
-    if (create && this.s) { server.send(JSON.stringify({ t: 'error', code: 'taken' })); server.close(4000, 'taken'); }
-    else if (!create && !this.s) { server.send(JSON.stringify({ t: 'error', code: 'notfound' })); server.close(4004, 'not found'); }
-    else if (create) {
+    if (create && this.s) {
+      server.send(JSON.stringify({ t: 'error', code: 'taken' }));
+      server.close(4000, 'taken');
+    } else if (!create && !this.s) {
+      server.send(JSON.stringify({ t: 'error', code: 'notfound' }));
+      server.close(4004, 'not found');
+    } else if (create) {
       const max = Number(url.searchParams.get('max')) || 5;
       const g = lobby(max);
       const solo = create === 'solo';
@@ -60,8 +89,14 @@ export class GameTable extends DurableObject<Env> {
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
     if (!this.s || typeof raw !== 'string' || raw.length > 2000) return;
+    // Untrusted JSON from the client: each field is checked where it is used.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let m: any;
-    try { m = JSON.parse(raw); } catch { return; }
+    try {
+      m = JSON.parse(raw);
+    } catch {
+      return;
+    }
     const att = ws.deserializeAttachment() as Attachment;
     const g = this.s.g;
 
@@ -72,7 +107,7 @@ export class GameTable extends DurableObject<Env> {
       const name = cleanName(m.name);
       for (const s of g.seats) if (s.k === 'h' && s.id === m.pid) s.n = name;
       // A solo table seats its creator at the first hello and deals straight away.
-      if (this.s.solo && g.status === 'lobby' && !g.seats.some(s => s.k === 'h')) {
+      if (this.s.solo && g.status === 'lobby' && !g.seats.some((s) => s.k === 'h')) {
         g.seats.unshift({ k: 'h', id: m.pid, n: name });
         startGame(g, g.max);
       }
@@ -81,36 +116,58 @@ export class GameTable extends DurableObject<Env> {
 
     const pid = att.pid;
     if (!pid) return this.err(ws, 'Say hello first');
-    const me = g.seats.findIndex(s => s.k === 'h' && s.id === pid);
+    const me = g.seats.findIndex((s) => s.k === 'h' && s.id === pid);
     const seated = me >= 0;
     let ok = false;
 
     switch (m.t) {
       case 'sit':
-        if (g.status === 'lobby' && !seated && g.seats.length < 7) { g.seats.push({ k: 'h', id: pid, n: cleanName(m.name) }); ok = true; }
+        if (g.status === 'lobby' && !seated && g.seats.length < 7) {
+          g.seats.push({ k: 'h', id: pid, n: cleanName(m.name) });
+          ok = true;
+        }
         break;
       case 'leave':
-        if (g.status === 'lobby' && seated) { g.seats.splice(me, 1); ok = true; }
+        if (g.status === 'lobby' && seated) {
+          g.seats.splice(me, 1);
+          ok = true;
+        }
         break;
       case 'addBot':
         if (g.status === 'lobby' && seated && g.seats.length < 7) {
-          const used = new Set(g.seats.map(s => s.n));
-          g.seats.push({ k: 'b', n: BOT_NAMES.find(x => !used.has(x)) ?? 'Computer' });
+          const used = new Set(g.seats.map((s) => s.n));
+          g.seats.push({ k: 'b', n: BOT_NAMES.find((x) => !used.has(x)) ?? 'Computer' });
           ok = true;
         }
         break;
       case 'remove': {
         const i = Number(m.i);
-        if (g.status === 'lobby' && seated && Number.isInteger(i) && i >= 0 && i < g.seats.length && i !== me) { g.seats.splice(i, 1); ok = true; }
+        if (
+          g.status === 'lobby' &&
+          seated &&
+          Number.isInteger(i) &&
+          i >= 0 &&
+          i < g.seats.length &&
+          i !== me
+        ) {
+          g.seats.splice(i, 1);
+          ok = true;
+        }
         break;
       }
       case 'setMax': {
         const v = Number(m.v);
-        if (g.status === 'lobby' && seated && Number.isInteger(v) && v >= 1) { g.max = v; ok = true; }
+        if (g.status === 'lobby' && seated && Number.isInteger(v) && v >= 1) {
+          g.max = v;
+          ok = true;
+        }
         break;
       }
       case 'start':
-        if (g.status === 'lobby' && seated && g.seats.length >= 2) { startGame(g, g.max); ok = true; }
+        if (g.status === 'lobby' && seated && g.seats.length >= 2) {
+          startGame(g, g.max);
+          ok = true;
+        }
         break;
       case 'bid':
         ok = act(g, me, 'bid', m.v);
@@ -122,18 +179,24 @@ export class GameTable extends DurableObject<Env> {
         break;
       }
       case 'next':
-        if (g.phase === 'hand' && seated) { step(g); ok = true; }
+        if (g.phase === 'hand' && seated) {
+          step(g);
+          ok = true;
+        }
         break;
       case 'again':
         if (g.status === 'done' && seated) {
-          g.seats = g.seats.map(s => (s.k === 'b' && s.was ? { k: 'h', id: s.was, n: s.n.replace(/ \(computer\)$/, '') } : s));
+          g.seats = g.seats.map((s) =>
+            s.k === 'b' && s.was ? { k: 'h', id: s.was, n: s.n.replace(/ \(computer\)$/, '') } : s,
+          );
           startGame(g, g.max);
           ok = true;
         }
         break;
       case 'takeover': {
         // Let the computer play for someone who has dropped out.
-        const i = Number(m.i), s = g.seats[i];
+        const i = Number(m.i),
+          s = g.seats[i];
         if (g.status === 'playing' && seated && s && s.k === 'h' && s.id !== pid) {
           g.seats[i] = { k: 'b', n: s.n + ' (computer)', was: s.id };
           ok = true;
@@ -141,8 +204,12 @@ export class GameTable extends DurableObject<Env> {
         break;
       }
       case 'reclaim': {
-        const i = g.seats.findIndex(s => s.k === 'b' && s.was === pid);
-        if (i >= 0) { const s = g.seats[i]; g.seats[i] = { k: 'h', id: pid, n: s.n.replace(/ \(computer\)$/, '') }; ok = true; }
+        const i = g.seats.findIndex((s) => s.k === 'b' && s.was === pid);
+        if (i >= 0) {
+          const s = g.seats[i];
+          g.seats[i] = { k: 'h', id: pid, n: s.n.replace(/ \(computer\)$/, '') };
+          ok = true;
+        }
         break;
       }
       default:
@@ -153,11 +220,15 @@ export class GameTable extends DurableObject<Env> {
   }
 
   async webSocketClose(ws: WebSocket, code: number) {
-    try { ws.close(code === 1005 ? 1000 : code, 'bye'); } catch {}
+    try {
+      ws.close(code === 1005 ? 1000 : code, 'bye');
+    } catch {}
     this.broadcast(ws);
   }
 
-  async webSocketError(ws: WebSocket) { this.broadcast(ws); }
+  async webSocketError(ws: WebSocket) {
+    this.broadcast(ws);
+  }
 
   /** Timed steps: computer moves and the pauses after a trick and a hand. Also tidies up idle tables. */
   async alarm() {
@@ -181,7 +252,9 @@ export class GameTable extends DurableObject<Env> {
 
   // ---------- helpers ----------
 
-  private async save() { await this.ctx.storage.put('s', this.s); }
+  private async save() {
+    await this.ctx.storage.put('s', this.s);
+  }
 
   private async changed() {
     this.s!.updated = Date.now();
@@ -202,37 +275,61 @@ export class GameTable extends DurableObject<Env> {
   }
 
   private err(ws: WebSocket, msg: string) {
-    try { ws.send(JSON.stringify({ t: 'error', msg })); } catch {}
+    try {
+      ws.send(JSON.stringify({ t: 'error', msg }));
+    } catch {}
   }
 
   private broadcast(except?: WebSocket) {
     if (!this.s) return;
-    const sockets = this.ctx.getWebSockets().filter(w => w !== except);
-    const online = new Set(sockets.map(w => (w.deserializeAttachment() as Attachment)?.pid).filter(Boolean));
+    const sockets = this.ctx.getWebSockets().filter((w) => w !== except);
+    const online = new Set(
+      sockets.map((w) => (w.deserializeAttachment() as Attachment)?.pid).filter(Boolean),
+    );
     for (const ws of sockets) {
       const pid = (ws.deserializeAttachment() as Attachment)?.pid;
       if (!pid) continue;
-      try { ws.send(JSON.stringify({ t: 'state', v: this.view(pid, online as Set<string>) })); } catch {}
+      try {
+        ws.send(JSON.stringify({ t: 'state', v: this.view(pid, online as Set<string>) }));
+      } catch {}
     }
   }
 
   /** What one player may see: their own hand only (or, in the blind hand, everyone's but their own). */
   private view(pid: string, online: Set<string>) {
     const { g, code, solo } = this.s!;
-    const me = g.seats.findIndex(s => s.k === 'h' && s.id === pid);
+    const me = g.seats.findIndex((s) => s.k === 'h' && s.id === pid);
     const playing = g.status !== 'lobby';
     const hideOwn = g.blind && g.phase !== 'hand' && g.phase !== 'over';
     return {
-      code, solo,
-      status: g.status, phase: g.phase, max: g.max, maxFor: maxFor(g.seats.length),
-      seats: g.seats.map((s: Seat) => ({ name: s.n, bot: s.k === 'b', online: s.k === 'h' && online.has(s.id!), mine: s.id === pid })),
+      code,
+      solo,
+      status: g.status,
+      phase: g.phase,
+      max: g.max,
+      maxFor: maxFor(g.seats.length),
+      seats: g.seats.map((s: Seat) => ({
+        name: s.n,
+        bot: s.k === 'b',
+        online: s.k === 'h' && online.has(s.id!),
+        mine: s.id === pid,
+      })),
       me,
-      reclaim: g.seats.findIndex(s => s.k === 'b' && s.was === pid),
-      dealer: g.dealer, turn: g.turn, hi: g.hi, sizes: g.sizes,
-      trump: g.trump, bids: g.bids, won: g.won, scores: g.scores,
-      trick: g.trick, win: g.win, blind: g.blind, history: g.history,
-      counts: playing ? g.hands.map(h => h.length) : [],
-      shown: playing && g.blind ? g.hands.map((h, i) => (i === me && hideOwn ? null : h[0] ?? null)) : null,
+      reclaim: g.seats.findIndex((s) => s.k === 'b' && s.was === pid),
+      dealer: g.dealer,
+      turn: g.turn,
+      hi: g.hi,
+      sizes: g.sizes,
+      trump: g.trump,
+      bids: g.bids,
+      won: g.won,
+      scores: g.scores,
+      trick: g.trick,
+      win: g.win,
+      blind: g.blind,
+      history: g.history,
+      counts: playing ? g.hands.map((h) => h.length) : [],
+      shown: playing && g.blind ? g.hands.map((h, i) => (i === me && hideOwn ? null : (h[0] ?? null))) : null,
       hand: me >= 0 && playing ? (hideOwn ? g.hands[me].map(() => 'XX') : g.hands[me]) : [],
       legal: me >= 0 && g.phase === 'play' && g.turn === me ? (hideOwn ? ['XX'] : legal(g, me)) : [],
       forbidden: me >= 0 && g.turn === me ? forbidden(g) : null,

@@ -24,12 +24,12 @@ Before the first deal, agree on the largest hand you will play up to. The game c
 The top can’t be so high that you run out of cards, because one card is always needed to show trump. Players × top hand size must be 51 or less.
 
 | Players | Highest possible top hand |
-| --- | --- |
-| 3 | 17 |
-| 4 | 12 |
-| 5 | 10 |
-| 6 | 8 |
-| 7 | 7 |
+| ------- | ------------------------- |
+| 3       | 17                        |
+| 4       | 12                        |
+| 5       | 10                        |
+| 6       | 8                         |
+| 7       | 7                         |
 
 ## Dealing and trump
 
@@ -75,11 +75,11 @@ You score 1 point per trick you take, plus a 10-point bonus if you took exactly 
 - **Missed your bid (over or under):** tricks taken, no bonus
 
 | Bid | Tricks taken | Points |
-| --- | --- | --- |
-| 8 | 8 | 18 |
-| 0 | 0 | 10 |
-| 5 | 9 | 9 |
-| 3 | 1 | 1 |
+| --- | ------------ | ------ |
+| 8   | 8            | 18     |
+| 0   | 0            | 10     |
+| 5   | 9            | 9      |
+| 3   | 1            | 1      |
 
 Add each hand’s points to a running total. After the last hand, the highest total wins.
 
